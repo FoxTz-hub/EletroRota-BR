@@ -129,7 +129,12 @@
                 hour: '2-digit',
                 minute: '2-digit'
               });
-              const photoHtml = ev.url_foto ? `<img src="${ev.url_foto}" alt="Foto enviada pela comunidade" />` : '';
+              const safePhoto =
+                typeof ev.url_foto === 'string' &&
+                (ev.url_foto.startsWith('data:image/') || ev.url_foto.startsWith('https://'))
+                  ? escapeHtml(ev.url_foto)
+                  : '';
+              const photoHtml = safePhoto ? `<img src="${safePhoto}" alt="Foto enviada pela comunidade" loading="lazy" />` : '';
               return `
                 <div class="checkin-item">
                   <div class="checkin-item-header">
@@ -689,6 +694,7 @@
   }
 
   global.EletroRota.UI = {
+    escapeHtml,
     showToast,
     openDrawer,
     closeDrawer,

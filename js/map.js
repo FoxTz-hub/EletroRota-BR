@@ -102,9 +102,14 @@
     if (isSelected) classes.push('selected');
     if (inCorridor) classes.push('in-corridor');
 
+    const safeTitle =
+      global.EletroRota.UI && typeof global.EletroRota.UI.escapeHtml === 'function'
+        ? global.EletroRota.UI.escapeHtml(station.nome)
+        : String(station.nome || '').replace(/[<>"&']/g, '');
+
     return L.divIcon({
       className: 'ev-marker-wrap',
-      html: `<div class="${classes.join(' ')}" title="${station.nome}"><span>${labelKw}</span></div>`,
+      html: `<div class="${classes.join(' ')}" title="${safeTitle}"><span>${labelKw}</span></div>`,
       iconSize: [48, 36],
       iconAnchor: [24, 34]
     });

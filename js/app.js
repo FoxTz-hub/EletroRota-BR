@@ -135,9 +135,9 @@
             <li class="autocomplete-item" data-idx="${idx}" role="option">
               <strong>
                 ${item.source === 'local' ? '<span class="autocomplete-tag">Eletroposto</span>' : ''}
-                ${item.label}
+                ${UI.escapeHtml(item.label)}
               </strong>
-              <small>${item.subtitle || ''}</small>
+              <small>${UI.escapeHtml(item.subtitle || '')}</small>
             </li>
           `
           )
