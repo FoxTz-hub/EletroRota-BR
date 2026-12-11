@@ -434,9 +434,9 @@
       <div class="section-block" style="border-top:1px solid var(--border);padding-top:14px;">
         <div class="section-title">Dados Externos — Open Charge Map (RF-14)</div>
         <p style="font-size:12px;color:var(--text-secondary);">
-          ${CONFIG.OCM_OPTIONAL_KEY ? 'API Key já configurada em <code>js/config.js</code>. ' : ''}Importe estações públicas próximas ao centro atual do mapa via API do Open Charge Map.
+          Sincronização protegida via proxy seguro (<code>/api/ocm</code>) no Cloudflare Pages. Importe estações públicas próximas ao centro atual do mapa.
         </p>
-        <input id="ocm-key-input" class="form-control" placeholder="${CONFIG.OCM_OPTIONAL_KEY ? 'Usando chave configurada (ou informe outra)' : 'API Key OCM (opcional)'}" />
+        <input id="ocm-key-input" class="form-control" placeholder="API Key OCM (opcional — já protegida no servidor)" />
         <button type="button" class="btn btn-info" id="btn-sync-ocm">Sincronizar área visível</button>
       </div>
     `;

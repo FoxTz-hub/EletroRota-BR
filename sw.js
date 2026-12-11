@@ -1,5 +1,5 @@
 /* EletroRota BR — Service Worker (PWA & Cache Offline - RNF-02) */
-const CACHE_NAME = 'eletrorota-br-v3';
+const CACHE_NAME = 'eletrorota-br-v4';
 
 const APP_SHELL = [
   './',

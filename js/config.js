@@ -65,12 +65,12 @@
       OSRM_ROUTE_URL: 'https://router.project-osrm.org/route/v1/driving',
       PHOTON_URL: 'https://photon.komoot.io/api/',
       NOMINATIM_URL: 'https://nominatim.openstreetmap.org/search',
-      OCM_API_URL: 'https://api.openchargemap.io/v3/poi/',
+      OCM_API_URL: 'https://eletrorota-br.pages.dev/api/ocm',
       REQUEST_TIMEOUT_MS: 9000
     },
 
-    // Chave da API do Open Charge Map (RF-14)
-    OCM_OPTIONAL_KEY: '6467847f-d723-4fc1-b677-2ca46f508e06',
+    // Chave privada removida do frontend — gerenciada via secret OCM_API_KEY no Cloudflare Pages (RNF-06)
+    OCM_OPTIONAL_KEY: '',
 
     // Referência visual das categorias de potência (RF-03)
     POWER_TIERS: [

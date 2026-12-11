@@ -648,7 +648,7 @@
   async function syncOcmArea(options) {
     const opts = options || {};
     const apiKey = opts.apiKey || CONFIG.OCM_OPTIONAL_KEY;
-    if (!apiKey || !navigator.onLine) return 0;
+    if (!CONFIG.SERVICES.OCM_API_URL || !navigator.onLine) return 0;
     if (state.ocmSync.inFlight && !opts.force) return 0;
 
     const center = opts.center || MapController.getCenter();
@@ -703,7 +703,7 @@
   }
 
   function scheduleAutoSyncOcm(viewInfo) {
-    if (!CONFIG.OCM_OPTIONAL_KEY || !navigator.onLine) return;
+    if (!CONFIG.SERVICES.OCM_API_URL || !navigator.onLine) return;
     clearTimeout(state.ocmSync.debounceTimer);
     state.ocmSync.debounceTimer = setTimeout(() => {
       syncOcmArea({
