@@ -1,0 +1,19 @@
+{
+  "name": "EletroRota BR — Eletropostos e Rotas EV",
+  "short_name": "EletroRota BR",
+  "description": "Plataforma web responsiva para localização de eletropostos em tempo real e planejamento inteligente de viagens com veículos elétricos no Brasil.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f172a",
+  "theme_color": "#059669",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#059669" />
+  <meta name="description" content="EletroRota BR — Mapa interativo de eletropostos em tempo real e planejamento inteligente de viagens com veículos elétricos no Brasil." />
+  <title>EletroRota BR — Eletropostos e Planejamento de Viagens EV</title>
+
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icons/icon.svg" />
+
+  <!-- Tipografia -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Leaflet & MarkerCluster (open-source, sem API Key) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" crossorigin="" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" crossorigin="" />
+
+  <!-- Estilos da aplicação -->
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Mapa em tela cheia -->
+    <div id="map" class="map-canvas" role="application" aria-label="Mapa interativo de eletropostos"></div>
+
+    <!-- Barra superior flutuante -->
+    <header class="top-bar" role="banner">
+      <div class="top-bar-row">
+        <div class="brand" title="EletroRota BR — MVP Fase 1">
+          <img src="./icons/icon.svg" alt="Logo EletroRota BR" class="brand-logo" />
+          <div class="brand-text">
+            <strong>EletroRota <span class="brand-accent">BR</span></strong>
+            <small>Eletropostos &amp; Rotas EV</small>
+          </div>
+        </div>
+
+        <!-- Busca rápida de cidade/endereço ou estação -->
+        <div class="search-box" id="quick-search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="text"
+            id="quick-search-input"
+            placeholder="Buscar cidade, rodovia ou eletroposto..."
+            autocomplete="off"
+            aria-label="Buscar endereço ou eletroposto"
+          />
+          <button type="button" id="quick-search-clear" class="icon-btn-inline hidden" aria-label="Limpar busca">×</button>
+          <ul id="quick-search-results" class="autocomplete-list hidden" role="listbox"></ul>
+        </div>
+
+        <!-- Ações principais -->
+        <nav class="top-actions" aria-label="Ações principais">
+          <button type="button" id="btn-open-route" class="pill-btn pill-btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="6" cy="19" r="3"></circle>
+              <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"></path>
+              <circle cx="18" cy="5" r="3"></circle>
+            </svg>
+            <span>Rotas</span>
+          </button>
+
+          <button type="button" id="btn-open-filters" class="pill-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="4" y1="6" x2="20" y2="6"></line>
+              <line x1="7" y1="12" x2="17" y2="12"></line>
+              <line x1="10" y1="18" x2="14" y2="18"></line>
+            </svg>
+            <span>Filtros</span>
+            <span id="filter-badge" class="badge-count hidden">0</span>
+          </button>
+
+          <button type="button" id="btn-open-vehicle" class="pill-btn" title="Perfil do veículo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"></path>
+              <circle cx="6.5" cy="16.5" r="2.5"></circle>
+              <circle cx="16.5" cy="16.5" r="2.5"></circle>
+            </svg>
+            <span id="vehicle-btn-label">Veículo</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Barra de filtros rápidos persistentes (RF-03) -->
+      <div class="quick-chips" id="quick-chips" role="toolbar" aria-label="Filtros rápidos">
+        <button type="button" class="chip" data-filter-type="onlyAvailable">
+          <span class="dot dot-available"></span> Disponível agora
+        </button>
+        <button type="button" class="chip" data-filter-type="connector" data-value="CCS2">CCS2</button>
+        <button type="button" class="chip" data-filter-type="connector" data-value="Tipo 2">Tipo 2</button>
+        <button type="button" class="chip" data-filter-type="connector" data-value="CHAdeMO">CHAdeMO</button>
+        <button type="button" class="chip" data-filter-type="connector" data-value="GB/T">GB/T</button>
+        <button type="button" class="chip" data-filter-type="powerTier" data-value="fast">Rápida 50+ kW</button>
+        <button type="button" class="chip" data-filter-type="powerTier" data-value="ultra">Ultra &gt;150 kW</button>
+        <button type="button" class="chip" data-filter-type="access" data-value="Público 24h">Público 24h</button>
+        <button type="button" class="chip" data-filter-type="onlyFree">Gratuito</button>
+        <button type="button" id="chip-clear-all" class="chip chip-reset hidden">Limpar filtros</button>
+      </div>
+    </header>
+
+    <!-- Banner de seleção de ponto no mapa (quando usuário clica em "Escolher no mapa") -->
+    <div id="map-pick-banner" class="map-pick-banner hidden" role="status">
+      <span id="map-pick-text">Clique no mapa para definir o ponto.</span>
+      <button type="button" id="btn-cancel-pick" class="link-btn">Cancelar</button>
+    </div>
+
+    <!-- Banner offline PWA -->
+    <div id="offline-banner" class="offline-banner hidden" role="status">
+      Modo offline ativo — exibindo dados em cache local.
+    </div>
+
+    <!-- Controles flutuantes inferiores direitos -->
+    <div class="map-floating-controls">
+      <button type="button" id="btn-locate-me" class="fab-btn" title="Minha localização (GPS)" aria-label="Centralizar na minha localização">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
+        </svg>
+      </button>
+      <button type="button" id="btn-layer-toggle" class="fab-btn" title="Alternar estilo do mapa" aria-label="Alternar camada do mapa">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+          <polyline points="2 17 12 22 22 17"></polyline>
+          <polyline points="2 12 12 17 22 12"></polyline>
+        </svg>
+      </button>
+      <div id="layer-popover" class="layer-popover hidden" role="menu" aria-label="Camadas do mapa"></div>
+    </div>
+
+    <!-- Legenda e contador de estações -->
+    <aside class="map-legend" aria-label="Legenda de status das estações">
+      <div class="legend-count">
+        <strong id="visible-stations-count">0</strong>
+        <span>estações exibidas</span>
+      </div>
+      <div class="legend-items">
+        <span class="legend-item"><span class="dot dot-available"></span> Disponível</span>
+        <span class="legend-item"><span class="dot dot-occupied"></span> Ocupado</span>
+        <span class="legend-item"><span class="dot dot-offline"></span> Offline/Falha</span>
+        <span class="legend-item"><span class="dot dot-stale"></span> Sem sinal (&gt;30m)</span>
+      </div>
+    </aside>
+
+    <!-- Painel lateral / Bottom sheet (Detalhes da Estação | Planejador de Rotas | Filtros Avançados) -->
+    <aside id="side-drawer" class="side-drawer hidden" aria-label="Painel de informações">
+      <div class="drawer-handle" id="drawer-handle" aria-hidden="true"></div>
+      <div class="drawer-header">
+        <h2 id="drawer-title">Detalhes</h2>
+        <button type="button" id="drawer-close" class="icon-btn" aria-label="Fechar painel">×</button>
+      </div>
+      <div id="drawer-body" class="drawer-body"></div>
+    </aside>
+
+    <!-- Modal genérico (Perfil do Veículo / Check-in / Sync OCM) -->
+    <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-card">
+        <div class="modal-header">
+          <h3 id="modal-title">Título</h3>
+          <button type="button" id="modal-close" class="icon-btn" aria-label="Fechar janela">×</button>
+        </div>
+        <div id="modal-body" class="modal-body"></div>
+      </div>
+    </div>
+
+    <!-- Container de notificações (Toasts) -->
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+  </div>
+
+  <!-- Scripts externos (CDN sem chave) -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
+
+  <!-- Dados e módulos da aplicação -->
+  <script src="./data/vehicles.js"></script>
+  <script src="./js/config.js"></script>
+  <script src="./js/storage.js"></script>
+  <script src="./js/stations.js"></script>
+  <script src="./js/filters.js"></script>
+  <script src="./js/map.js"></script>
+  <script src="./js/routing.js"></script>
+  <script src="./js/ui.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
